@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Восстанови кластер</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--c1:#00AEEF;--c2:#0066CC;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:#f0f4ff;min-height:100vh;padding:16px;}
+header{background:linear-gradient(135deg,#00AEEF,#0066CC);border-radius:20px;padding:22px 24px;margin-bottom:22px;box-shadow:0 6px 24px rgba(0,0,0,0.15);position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 50%,rgba(255,255,255,0.12) 0%,transparent 60%);}
+header h1{font-family:'Baloo 2',cursive;font-size:clamp(18px,4vw,30px);color:#fff;position:relative;}
+header p{color:rgba(255,255,255,.88);font-size:14px;margin-top:5px;position:relative;}
+.task-card{background:#fff;border-radius:18px;padding:20px 22px;margin-bottom:18px;box-shadow:0 3px 16px rgba(0,0,0,0.08);border-left:5px solid #00AEEF;}
+.task-title{font-family:'Baloo 2',cursive;font-size:clamp(15px,2.5vw,20px);color:#1a1a2e;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.badge{background:#00AEEF;color:#fff;font-size:12px;padding:2px 10px;border-radius:16px;font-family:'Nunito',sans-serif;font-weight:800;}
+.task-desc{color:#555;font-size:14px;line-height:1.6;margin-bottom:14px;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;justify-content:center;}
+.btn{padding:10px 24px;border-radius:30px;border:none;font-family:'Baloo 2',cursive;font-size:14px;cursor:pointer;transition:all .2s;font-weight:700;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.15);}
+.btn-clear{background:#fff0f0;color:#c0392b;border:2px solid #f5c6c6;}
+.btn-save{background:linear-gradient(135deg,#27AE60,#1a8a45);color:#fff;box-shadow:0 3px 10px rgba(39,174,96,.3);}
+.btn-main{background:linear-gradient(135deg,#00AEEF,#0066CC);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.2);}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes popIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-ok{display:none;text-align:center;padding:14px;border-radius:14px;font-family:'Baloo 2',cursive;font-size:18px;margin-top:12px;animation:fadeUp .4s ease;}
+.result-ok.show{display:block;background:linear-gradient(135deg,#27AE60,#52BE80);color:#fff;box-shadow:0 4px 16px rgba(39,174,96,.3);}
+.confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;}
+.confetti-piece{position:absolute;top:-20px;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+textarea{width:100%;border:2px solid #e0e4f0;border-radius:12px;padding:10px 14px;font-family:'Nunito',sans-serif;font-size:14px;resize:vertical;min-height:80px;color:#2c3e50;transition:border-color .2s;background:#fafbff;}
+textarea:focus{outline:none;border-color:#00AEEF;background:#fff;}
+input[type=text]{width:100%;border:2px solid #e0e4f0;border-radius:30px;padding:9px 16px;font-family:'Nunito',sans-serif;font-size:14px;color:#2c3e50;transition:border-color .2s;background:#fafbff;}
+input[type=text]:focus{outline:none;border-color:#00AEEF;background:#fff;}
+</style>
+</head>
+<body>
+<div class="confetti-wrap" id="confettiWrap"></div>
+<header>
+  <h1>🗂️ Восстанови кластер</h1>
+  <p>Урок 6 — Задание 1 · Перетаскивай слова в группы</p>
+</header>
+
+<div class="task-card">
+  <div class="task-title"><span class="badge">Задание 1</span> Восстанови кластер</div>
+  <div class="task-desc">Перетащи слова из банка в нужные группы. Нажми слово → нажми группу. Можно добавлять новые слова и группы.</div>
+
+  <div style="font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">📦 Банк слов:</div>
+  <div id="wordBank" style="display:flex;flex-wrap:wrap;gap:8px;background:#f0f4ff;border-radius:14px;padding:14px;border:2px dashed #c0ccff;min-height:54px;margin-bottom:14px;"></div>
+
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+    <input type="text" id="newWordInp" placeholder="✏️ Новое слово..." style="max-width:220px;border-radius:30px!important;" />
+    <button class="btn btn-main" onclick="addWord()" style="padding:9px 16px">+ Слово</button>
+    <button class="btn" onclick="addGroup()" style="background:linear-gradient(135deg,#F39C12,#d68910);color:#fff;padding:9px 16px">+ Группа</button>
+  </div>
+
+  <div id="clustersArea" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-clear" onclick="resetAll()">🔄 Сбросить</button>
+  </div>
+</div>
+
+<script>
+
+function launchConfetti(){
+  const wrap=document.getElementById('confettiWrap');
+  const cols=['#FFCC00','#00AEEF','#27AE60','#FF5252','#9B59B6','#FF8C00','#E91E8C'];
+  for(let i=0;i<70;i++){const p=document.createElement('div');p.className='confetti-piece';
+  p.style.left=Math.random()*100+'vw';p.style.background=cols[Math.floor(Math.random()*cols.length)];
+  p.style.animationDuration=(1.5+Math.random()*2)+'s';p.style.animationDelay=Math.random()+'s';
+  const sz=(7+Math.random()*9)+'px';p.style.width=sz;p.style.height=sz;
+  p.style.borderRadius=Math.random()>.5?'50%':'2px';wrap.appendChild(p);setTimeout(()=>p.remove(),4000);}
+}
+
+function saveAll(){
+  const btns=document.querySelectorAll('.btn-save');
+  btns.forEach(b=>{b.textContent='✅ Сохранено!';b.style.background='linear-gradient(135deg,#27AE60,#1a8a45)';});
+  setTimeout(()=>btns.forEach(b=>{b.textContent='💾 Сохранить';b.style.background='';}),2500);
+  launchConfetti();
+}
+
+const initWords=['Школьный совет','Школьные комитеты','Школьный спорт','Комитет культуры','Школьный совет классов','Комитет знаний','Классные коллективы школы'];
+const initGroups=[{title:'Органы управления',words:[]},{title:'Подразделения',words:[]}];
+const clColors=['#00AEEF','#27AE60','#F39C12','#E74C3C','#9B59B6'];
+let bankWords=[],groups=[],selWord=null,selFrom=null;
+
+function init(){bankWords=[...initWords];groups=initGroups.map(g=>({title:g.title,words:[...g.words]}));selWord=null;selFrom=null;renderAll();}
+
+function renderAll(){renderBank();renderGroups();}
+
+function renderBank(){
+  const b=document.getElementById('wordBank');b.innerHTML='';
+  if(!bankWords.length){b.innerHTML='<span style="color:#aaa;font-size:13px">Все слова разложены!</span>';return;}
+  bankWords.forEach(w=>{
+    const el=document.createElement('div');
+    el.style.cssText='background:linear-gradient(135deg,#00AEEF,#0066CC);color:#fff;padding:8px 16px;border-radius:24px;font-weight:800;font-size:13px;cursor:pointer;border:2px solid rgba(255,255,255,.2);transition:all .2s;user-select:none;box-shadow:0 2px 8px rgba(0,174,239,.3);';
+    if(selWord===w&&selFrom==='bank')el.style.outline='3px solid #F39C12';
+    el.textContent=w;
+    el.onclick=()=>{if(selWord===w&&selFrom==='bank'){selWord=null;selFrom=null;}else{selWord=w;selFrom='bank';}renderAll();};
+    b.appendChild(el);
+  });
+}
+
+function renderGroups(){
+  const area=document.getElementById('clustersArea');area.innerHTML='';
+  groups.forEach((g,gi)=>{
+    const col=clColors[gi%clColors.length];
+    const div=document.createElement('div');
+    div.style.cssText='background:#fff;border-radius:16px;padding:14px;border:2px solid '+col+';box-shadow:0 2px 12px rgba(0,0,0,.07);min-height:120px;';
+    div.onclick=()=>{if(selWord!==null){move(selWord,selFrom,gi);selWord=null;selFrom=null;}};
+    const hdr=document.createElement('div');hdr.style.cssText='display:flex;align-items:center;gap:6px;margin-bottom:10px;';
+    const tb=document.createElement('button');tb.style.cssText='flex:1;background:'+col+';color:#fff;border:none;border-radius:20px;padding:6px 12px;font-family:"Baloo 2",cursive;font-weight:700;font-size:13px;cursor:pointer;text-align:left;';
+    tb.textContent=g.title;tb.onclick=e=>{e.stopPropagation();const n=prompt('Переименовать:',g.title);if(n&&n.trim()){groups[gi].title=n.trim();renderGroups();}};
+    const db=document.createElement('button');db.style.cssText='background:rgba(231,76,60,.15);border:none;color:#c0392b;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;';
+    db.textContent='✕';db.onclick=e=>{e.stopPropagation();bankWords.push(...groups[gi].words);groups.splice(gi,1);renderAll();};
+    hdr.appendChild(tb);hdr.appendChild(db);div.appendChild(hdr);
+    const wd=document.createElement('div');wd.style.cssText='display:flex;flex-wrap:wrap;gap:6px;min-height:44px;';
+    if(!g.words.length){wd.innerHTML='<span style="color:#ccc;font-size:12px">📥 Нажми слово, потом сюда</span>';}
+    g.words.forEach(w=>{
+      const tag=document.createElement('div');
+      tag.style.cssText='padding:5px 12px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer;border:2px solid '+col+';background:'+col+'22;color:'+col+';transition:all .2s;';
+      if(selWord===w&&selFrom===gi)tag.style.outline='3px solid #F39C12';
+      tag.textContent=w;
+      tag.onclick=e=>{e.stopPropagation();if(selWord===w&&selFrom===gi){selWord=null;selFrom=null;}else{selWord=w;selFrom=gi;}renderAll();};
+      tag.ondblclick=e=>{e.stopPropagation();move(w,gi,'bank');};
+      wd.appendChild(tag);
+    });
+    div.appendChild(wd);area.appendChild(div);
+  });
+}
+
+function move(word,from,to){
+  if(to==='bank'){if(typeof from==='number'){groups[from].words=groups[from].words.filter(w=>w!==word);bankWords.push(word);}}
+  else{
+    if(from==='bank')bankWords=bankWords.filter(w=>w!==word);
+    else if(typeof from==='number'&&from!==to)groups[from].words=groups[from].words.filter(w=>w!==word);
+    else return;
+    if(!groups[to].words.includes(word))groups[to].words.push(word);
+  }
+  renderAll();
+}
+
+function addWord(){const i=document.getElementById('newWordInp');const v=i.value.trim();if(!v)return;bankWords.push(v);i.value='';renderAll();}
+function addGroup(){const n=prompt('Название группы:')||'Новая группа';groups.push({title:n.trim(),words:[]});renderAll();}
+function resetAll(){init();}
+
+document.getElementById('newWordInp').addEventListener('keydown',e=>{if(e.key==='Enter')addWord();});
+init();
+
+</script>
+</body>
+</html>
